@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Text;
@@ -26,12 +28,12 @@ namespace Spamer
         {
             Dir = Application.ExecutablePath;
             Dir = Dir.Substring(0, Dir.LastIndexOf("\\") + 1);
-            if (Dir.Contains("34Proyectos\\Spamer\\Spamer\\bin\\Debug"))
+            if (Dir.Contains("Proyectos\\Spamer\\Spamer\\bin\\Debug"))
             {
-                if (Dir.Contains("C:\\Users\\fe"))
-                    Dir = Dir.Replace("Proyectos\\Spamer\\Spamer\\bin\\Debug", "Proyectos\\Ventacelulares");
-                else
-                    Dir = Dir.Replace("Proyectos\\Spamer\\Spamer\\bin\\Debug", "Proyectos\\SpamerFace C++");
+                //  if (Dir.Contains("C:\\Users\\fe"))
+                //      Dir = Dir.Replace("Proyectos\\Spamer\\Spamer\\bin\\Debug", "Proyectos\\Ventacelulares");
+                //  else
+                Dir = Dir.Replace("Proyectos\\Spamer\\Spamer\\bin\\Debug", "Proyectos\\SpamerFace C++");
             }
         }
 
@@ -44,6 +46,7 @@ namespace Spamer
                 await Task.Delay(1000);
             }
             Start.Visible = false;
+            sesion.Visible = false;
             Navegar();
             await Task.Delay(1000 * 60 * 30);
             Application.Exit();
@@ -57,11 +60,7 @@ namespace Spamer
             CComentarios = LComentario.CheckedItems.Count;
             if (!Start.Visible && !iniciando)
             {
-                if (webBrowser1.Url.ToString().Contains("login"))
-                {
-                    //Inicio(); 
-                }
-                else if (webBrowser1.Url.ToString().Contains("facebook.com/share.php") && webBrowser1.Url.ToString().Length > 45)
+                if (webBrowser1.Url.ToString() == urlString)
                 {
                     if (Actual >= CGrupos)
                         Application.Exit();
@@ -101,23 +100,27 @@ namespace Spamer
             TComentario = System.IO.File.ReadAllText(Dir + "TextoDeComentario.txt", Encoding.Unicode).Split(';', (char)StringSplitOptions.RemoveEmptyEntries);
             Grupos = System.IO.File.ReadAllLines(Dir + "Grupos.txt", Encoding.Unicode);
             Links = System.IO.File.ReadAllLines(Dir + "Url a compartir.txt", Encoding.Unicode);
-            foreach (var item in Links)
+
+            foreach (String l in Links)
             {
-                if (op && Links[i] == ";")
+                if (op && (l.Length < 1 || l == ";"))
                     op = false;
-                if (Links[i] != ";")
-                    LLinks.Items.Add(Links[i], op);
-                i++;
+                if (l != ";")
+                    LLinks.Items.Add(l, op);
             }
-            i = 0;
             op = true;
-            foreach (var item in Grupos)
+            Grupos = Grupos.Randomize().ToArray();
+            i = 0;
+            foreach (String item in Grupos)
             {
-                if ((op && i >= CGrupos) || Grupos[i] == ";")
-                    op = false;
-                if (Grupos[i] != ";")
-                    LGrupos.Items.Add(Grupos[i], op);
-                i++;
+                String g = item.Substring(0, item.LastIndexOf(";"));
+                String id = item.Substring(item.LastIndexOf(";") + 1);
+                try
+                {
+                    hashG.Add(g, id);
+                }
+                catch (Exception e) { }
+                LGrupos.Items.Add(g, i++ < CGrupos);
             }
             i = 0;
             op = true;
@@ -135,6 +138,8 @@ namespace Spamer
             CComentarios = LComentario.CheckedItems.Count;
 
         }
+
+
 
         public bool Primeriso()
         {
@@ -173,26 +178,21 @@ namespace Spamer
 
         public async Task PublicarAsync()
         {
+            await Task.Delay(2000);
             Text = titulo + "Inicio Publicacion";
             if (Actual + 1 >= CGrupos)
                 Application.Exit();
 
-            await Task.Delay(1500);
-            await Seleccionar_Grupo();
-
-            await Task.Delay(1500);
-            await Escribir_GrupoAsync();
-
-            await Task.Delay(1500);
+            await Task.Delay(2500);
             Comentario();
 
             Sigue = true;
-            if (webBrowser1.DocumentText.Contains(LGrupos.CheckedItems[Actual].ToString()))
-                Fin();
+            Fin();
             await Task.Delay(10000);
 
             if (Sigue)
                 Cancelar();
+            Navegar();
         }
 
         public void Cancelar()
@@ -200,7 +200,8 @@ namespace Spamer
             Text = titulo + "Fallo... Cancelando";
             foreach (HtmlElement element in webBrowser1.Document.All)
             {
-                if (element.InnerText == "Cancelar")
+                String var = element.InnerText;
+                if (var == "Cancelar" || var == "Aceptar")
                 {
                     element.InvokeMember("Click");
                     return;
@@ -218,12 +219,16 @@ namespace Spamer
                     element.InvokeMember("Click");
                     element.InvokeMember("Click");
                     element.InvokeMember("Click");
+    //                document.children[0].children[1].children[1].children[0].children[0].children[4].children[1].children[1].children[0].children[0].children[0].children[1].click()
+    
                 }
             }
         }
 
         public void Comentario()
         {
+// document.body.children[1].firstElementChild.firstElementChild.children[3].children[8].firstElementChild.firstElementChild.children[1].firstElementChild.children[1].children[5].children[1].firstElementChild.children[1].firstElementChild.value
+
             Text = titulo + "Escribiendo Comentario";
             HtmlElement elem = webBrowser1.Document.GetElementFromPoint(new Point(108, 176));
             elem.Focus();
@@ -236,59 +241,6 @@ namespace Spamer
             elem.SetAttribute("Value", texto);
             Activate();
             SendKeys.Send(".");
-        }
-
-        public async Task Escribir_GrupoAsync()
-        {
-            Text = titulo + "Escribiendo Nombre de Grupo";
-            HtmlElement elem = webBrowser1.Document.GetElementFromPoint(new Point(98, 111));
-            string comp = LGrupos.CheckedItems[Actual].ToString().Substring(0, LGrupos.CheckedItems[Actual].ToString().Length - 1);
-            string ultimo = LGrupos.CheckedItems[Actual].ToString().Last() + "";
-
-            elem.Focus();
-            elem.Focus();
-            elem.Focus();
-            await Task.Delay(100);
-            elem.SetAttribute("value", comp);
-            await Task.Delay(100);
-            elem.SetAttribute("value", comp);
-            await Task.Delay(100);
-            elem.SetAttribute("value", comp);
-            await Task.Delay(100);
-            elem.SetAttribute("value", comp);
-            await Task.Delay(100);
-            elem.SetAttribute("value", comp);
-            await Task.Delay(100);
-            elem.SetAttribute("value", comp);
-            elem.Focus();
-            elem.Focus();
-            elem.Focus();
-            Activate();
-            SendKeys.Send(ultimo);
-            await Task.Delay(500);
-            Activate();
-            SendKeys.Send("{DOWN}{ENTER}");
-        }
-
-        public async Task Seleccionar_Grupo()
-        {
-            Text = titulo + "Preparando Grupo";
-            while (!webBrowser1.DocumentText.ToString().Contains("biograf"))
-                await Task.Delay(500);
-            HtmlElement botton = webBrowser1.Document.GetElementFromPoint(new Point(86, 68));
-            botton.InvokeMember("Click");
-            while (!webBrowser1.DocumentText.ToString().Contains("grupo"))
-                await Task.Delay(500);
-            botton = null;
-            botton = webBrowser1.Document.GetElementFromPoint(new Point(128, 99));
-            foreach (HtmlElement element in webBrowser1.Document.All)
-            {
-                if (element.InnerText == "Compartir en un grupo")
-                {
-                    element.InvokeMember("Click");
-                    return;
-                }
-            }
         }
 
         public void Inicio()
@@ -312,7 +264,7 @@ namespace Spamer
                     return;
                 }
 
-                if (e.Url.ToString() != "http://facebook.com/share.php?u=" + link)
+                if (e.Url.ToString() != urlString)
                     Navegar();
 
                 TimeSpan asd = DateTime.Now - time;
@@ -335,10 +287,11 @@ namespace Spamer
                 link = LLinks.CheckedItems[select].ToString();
                 int offset = -1;
                 while (link != LLinks.Items[++offset].ToString() && offset <= CLinks) ;
-                LLinks.SetSelected(offset, true);
-
+                LLinks.SetSelected(select+offset, true);
+                String id = hashG[LGrupos.CheckedItems[Actual].ToString()].ToString();
+                urlString = "https://www.facebook.com/dialog/feed?app_id=334922187071925&link=" + link + "&to=" + id;
+                webBrowser1.Navigate(urlString);
                 Actual++;
-                webBrowser1.Navigate("facebook.com/share.php?u=" + link);
                 Sigue = false;
                 JustOneByOne = true;
             }
@@ -384,6 +337,8 @@ namespace Spamer
         public string link;
         public string TComentario;
         public string Dir;
+        private string urlString;
+        private Hashtable hashG=new Hashtable();
 
         private void sesion_Click(object sender, EventArgs e)
         {
@@ -404,4 +359,28 @@ namespace Spamer
             webBrowser1.Size = ActiveForm.Size;
         }
     }
+
+    public static class IEnumerableExtensions
+    {
+
+        public static IEnumerable<T> Randomize<T>(this IEnumerable<T> list)
+        {
+            Random random = new Random();
+            var source = list.ToList();
+            int n = source.Count;
+            var shuffled = new List<T>(n);
+            shuffled.AddRange(source);
+            while (n > 1)
+            {
+                n--;
+                int k = random.Next(n + 1);
+                T value = shuffled[k];
+                shuffled[k] = shuffled[n];
+                shuffled[n] = value;
+            }
+            list = shuffled;
+            return shuffled;
+        }
+    }
+
 }

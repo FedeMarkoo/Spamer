@@ -51,7 +51,7 @@
             this.webBrowser1.Location = new System.Drawing.Point(0, 4);
             this.webBrowser1.Name = "webBrowser1";
             this.webBrowser1.ScriptErrorsSuppressed = true;
-            this.webBrowser1.Size = new System.Drawing.Size(469, 322);
+            this.webBrowser1.Size = new System.Drawing.Size(469, 585);
             this.webBrowser1.TabIndex = 0;
             this.webBrowser1.Url = new System.Uri("", System.UriKind.Relative);
             this.webBrowser1.DocumentCompleted += new System.Windows.Forms.WebBrowserDocumentCompletedEventHandler(this.WebBrowser1_DocumentCompletedAsync);
@@ -62,9 +62,9 @@
             this.LGrupos.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.LGrupos.FormattingEnabled = true;
-            this.LGrupos.Location = new System.Drawing.Point(717, 0);
+            this.LGrupos.Location = new System.Drawing.Point(715, 0);
             this.LGrupos.Name = "LGrupos";
-            this.LGrupos.Size = new System.Drawing.Size(116, 334);
+            this.LGrupos.Size = new System.Drawing.Size(116, 589);
             this.LGrupos.TabIndex = 2;
             // 
             // LLinks
@@ -72,7 +72,7 @@
             this.LLinks.FormattingEnabled = true;
             this.LLinks.Location = new System.Drawing.Point(601, 0);
             this.LLinks.Name = "LLinks";
-            this.LLinks.Size = new System.Drawing.Size(110, 334);
+            this.LLinks.Size = new System.Drawing.Size(110, 589);
             this.LLinks.TabIndex = 4;
             // 
             // Start
@@ -91,7 +91,7 @@
             this.LComentario.FormattingEnabled = true;
             this.LComentario.Location = new System.Drawing.Point(475, 0);
             this.LComentario.Name = "LComentario";
-            this.LComentario.Size = new System.Drawing.Size(120, 334);
+            this.LComentario.Size = new System.Drawing.Size(120, 589);
             this.LComentario.TabIndex = 8;
             // 
             // Comentariotext
@@ -190,7 +190,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.ClientSize = new System.Drawing.Size(833, 329);
+            this.ClientSize = new System.Drawing.Size(831, 593);
             this.Controls.Add(this.sesion);
             this.Controls.Add(this.Emojis);
             this.Controls.Add(this.label3);
